@@ -205,6 +205,37 @@
             cursor: pointer;
             gap: 4px;
         }
+        .nav-menu {
+            position: fixed;
+            top: 80px;
+            left: 0;
+            width: 100%;
+            background: rgba(30, 58, 138, 0.98);
+            backdrop-filter: blur(20px);
+            flex-direction: column;
+            padding: 1rem 0;
+            transform: translateY(-100%);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .nav-menu.active {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .nav-menu li {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+        }
+        .nav-menu.active li {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .nav-menu.active li:nth-child(1) { transition-delay: 0.1s; }
+        .nav-menu.active li:nth-child(2) { transition-delay: 0.2s; }
+        .nav-menu.active li:nth-child(3) { transition-delay: 0.3s; }
+        .nav-menu.active li:nth-child(4) { transition-delay: 0.4s; }
         .hamburger span {
             width: 25px;
             height: 3px;
@@ -873,6 +904,13 @@
         const navMenu = document.querySelector('.nav-menu');
         hamburger.addEventListener('click', () => {
             navMenu.classList.toggle('active');
+            document.body.classList.toggle('menu-open');
+        });
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 768 && navMenu.classList.contains('active') && !navContainer.contains(e.target)) {
+                navMenu.classList.remove('active');
+                document.body.classList.remove('menu-open');
+            }
         });
 
         // Custom family code login - create or use existing

@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WISTA FAMILY MEMORY</title>
+    <link rel="manifest" href="data:application/manifest+json,{
+      \"name\": \"WISTA FAMILY MEMORY\",
+      \"short_name\": \"WISTA\",
+      \"start_url\": \".\",
+      \"display\": \"standalone\",
+      \"background_color\": \"#1e3a8a\",
+      \"theme_color\": \"#f59e0b\",
+      \"icons\": [{
+        \"src\": \"data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgPjxyZWN0IHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiByeD0iMjQiIGZpbGw9IiM0RjQ5RkYiLz48L3N2Zz4=\",
+        \"sizes\": \"192x192\",
+        \"type\": \"image/svg+xml\"
+      }]
+    }">
+    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgPjxyZWN0IHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiByeD0iMjQiIGZpbGw9IiM0RjQ5RkYiLz48L3N2Zz4=">
+    <meta name="theme-color" content="#f59e0b">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+    body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #1e40af 100%);
+            min-height: 100vh;
+            color: white;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            font-size: clamp(2.5em, 5vw, 4em);
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+        .upload-area {
+            border: 4px dashed #fff;
+            border-radius: 20px;
+            padding: 60px;
+            text-align: center;
+            margin-bottom: 40px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+        }
+        .upload-area:hover {
+            background: rgba(255,255,255,0.2);
+            transform: scale(1.02);
+        }
+        .upload-area.dragover {
+            border-color: #ffd700;
+            background: rgba(255,215,0,0.2);
+        }
+        #upload-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ffd93d);
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            color: white;
+            font-weight: bold;
+            transition: transform 0.3s;
+        }
+        #upload-btn:hover {
+            transform: scale(1.1);
+        }
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .gallery-item {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+        .gallery-item:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+        .gallery-item img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+        .gallery-item .overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            padding: 20px;
+            color: white;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 10px;
+            box-shadow: 0 0 50px rgba(255,255,255,0.5);
+            animation: zoomIn 0.5s ease;
+        }
+        @keyframes zoomIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 3em;
+            cursor: pointer;
+            color: white;
+            z-index: 1001;
+            transition: color 0.3s;
+        }
+        .close-btn:hover {
+            color: #f59e0b !important;
+        }
+        .navbar {
+            background: rgba(30, 58, 138, 0.95);
+            backdrop-filter: blur(20px);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 999;
+            padding: 1rem 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav-logo {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #f59e0b;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+            margin: 0;
+            padding: 0;
+        }
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #f59e0b;
+            background: rgba(245, 158, 11, 0.2);
+        }
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            gap: 4px;
+        }
+        .hamburger span {
+            width: 25px;
+            height: 3px;
+            background: white;
+            transition: 0.3s;
+        }
+        .hero {
+            padding: 120px 0 60px;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(30,58,138,0.8), rgba(59,130,246,0.8));
+        }
+        .hero-subtitle {
+            font-size: 1.3em;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+            font-weight: 300;
+        }
+        .main-container {
+            padding-bottom: 80px;
+        }
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            color: white;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+        .tab-btn:hover {
+            background: rgba(255,255,255,0.4);
+            transform: scale(1.05);
+        }
+        .tab-btn.active {
+            background: linear-gradient(45deg, #ffd700, #ff6b6b);
+            box-shadow: 0 5px 15px rgba(255,215,0,0.4);
+        }
+        .gallery-item[style*="display: none"] {
+            display: none !important;
+        }
+        .category-badge {
+            display: inline-block;
+            background: #f59e0b;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+        .controls {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .search-container {
+            position: relative;
+            max-width: 400px;
+            width: 100%;
+        }
+        .search-container i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+        #searchInput {
+            width: 100%;
+            padding: 12px 16px 12px 45px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 25px;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            color: white;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+        #searchInput::placeholder {
+            color: #94a3b8;
+        }
+        #searchInput:focus {
+            outline: none;
+            border-color: #f59e0b;
+            background: rgba(255,255,255,0.2);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+        }
+        .footer {
+            background: rgba(30, 58, 138, 0.9);
+            backdrop-filter: blur(20px);
+            padding: 40px 0 20px;
+            margin-top: 60px;
+            text-align: center;
+        }
+        .footer .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        .footer p {
+            opacity: 0.8;
+            font-size: 0.9em;
+        }
+        .btn-primary, .btn-secondary {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1em;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(245, 158, 11, 0.4);
+        }
+        .btn-secondary {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+        .modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            position: relative;
+        }
+        .modal-actions {
+            position: absolute;
+            bottom: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+        }
+        .edit-input {
+            background: rgba(255,255,255,0.9);
+            border: none;
+            color: white;
+            background: rgba(255,255,255,0.95);
+            color: #1e3a8a;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: inherit;
+            width: 100%;
+            font-family: inherit;
+        }
+        .edit-input:focus {
+            outline: 2px solid #f59e0b;
+        }
+        .favorite-btn {
+            transition: opacity 0.3s, color 0.3s;
+        }
+        .favorite-btn.favorite-active {
+            color: #fbbf24 !important;
+            opacity: 1 !important;
+        }
+        .context-menu {
+            position: absolute;
+            background: rgba(30,58,138,0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 12px;
+            padding: 10px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            z-index: 1001;
+            min-width: 150px;
+        }
+        .context-item {
+            padding: 12px 20px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.2s;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-family: 'Poppins', sans-serif;
+        }
+        .context-item:hover {
+            background: rgba(245,158,11,0.2);
+        }
+        .delete-item {
+            color: #ef4444 !important;
+        }
+        .edit-mode .gallery-item .overlay p {
+            cursor: text;
+        }
+        .edit-mode .favorite-btn {
+            opacity: 1;
+        }
+        /* Login Styles */
+        .login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(30,58,138,0.95), rgba(59,130,246,0.95));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(20px);
+        }
+        .login-container {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(30px);
+            border-radius: 24px;
+            padding: 60px 40px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.2);
+            animation: slideUp 0.8s ease-out;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .login-container i {
+            font-size: 4em;
+            color: #f59e0b;
+            margin-bottom: 20px;
+        }
+        .login-container h2 {
+            font-size: 2.2em;
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        .login-container p {
+            opacity: 0.8;
+            margin-bottom: 40px;
+            font-weight: 300;
+        }
+        .password-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        #loginPin {
+            flex: 1;
+            padding: 18px 24px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 16px;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            color: white;
+            font-size: 1.2em;
+            font-weight: 500;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s;
+        }
+        #loginPin::placeholder {
+            color: rgba(255,255,255,0.6);
+        }
+        #loginPin:focus {
+            outline: none;
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 4px rgba(245,158,11,0.2);
+            background: rgba(255,255,255,0.2);
+        }
+        .unlock-btn {
+            width: 60px;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .unlock-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(245,158,11,0.4);
+        }
+        .hint {
+            font-size: 0.9em;
+            opacity: 0.7;
+            font-style: italic;
+        }
+        .login-success {
+            animation: successShake 0.6s ease-in-out;
+        }
+        @keyframes successShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        /* Login styles removed for public access */
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+            }
+            .hamburger {
+                display: flex;
+            }
+            .tabs {
+                flex-direction: column;
+                gap: 8px;
+            }
+            .tab-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            .modal-actions {
+                bottom: -80px;
+                flex-direction: column;
+            }
+        }
+        @media (max-width: 768px) {
+            h1 { font-size: 2em; }
+            .upload-area { padding: 40px 20px; }
+            .tabs { gap: 5px; }
+            .tab-btn { padding: 10px 16px; font-size: 1em; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login overlay removed for public access -->
+    <div id="appContent">
+
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <i class="fas fa-heart"></i> WISTA FAMILY MEMORY
+                </div>
+            <ul class="nav-menu">
+                <li><a href="#" class="nav-link active" data-section="home">Home</a></li>
+                <li><a href="#" class="nav-link" data-section="upload">Upload</a></li>
+                <li><a href="#" class="nav-link" data-section="gallery">Gallery</a></li>
+                <li><a href="#" class="nav-link" id="editToggle"><i class="fas fa-edit"></i> Edit Mode</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+    <div class="hero">
+        <div class="container">
+            <h1>Preserve Your Family Moments</h1>
+            <p class="hero-subtitle">A professional gallery to cherish memories with loved ones.</p>
+        </div>
+    </div>
+    <div class="main-container">
+        <div class="container">
+        <div class="upload-area" id="uploadArea">
+            <p style="font-size: 1.5em; margin-bottom: 20px;">📸 Drag &amp; Drop or Click to Upload Family Pics!</p>
+            <input type="file" id="fileInput" accept="image/*" multiple style="display: none;">
+            <button id="upload-btn">Choose Photos ✨</button>
+<p style="margin-top: 10px; opacity: 0.8;">Supports JPG, PNG, GIF &amp; more</p>
+                <label for="categorySelect" style="display: block; margin-top: 15px; font-weight: bold;">📂 Category:</label>
+                <select id="categorySelect" style="padding: 10px; border-radius: 10px; border: none; font-size: 1em; background: rgba(255,255,255,0.9); color: #333;">
+                    <option value="family">Family</option>
+                    <option value="childhood">My Childhood</option>
+                    <option value="vacations">Vacations</option>
+                    <option value="recent">Recent</option>
+                </select>
+            </div>
+            <div class="controls">
+                <div class="search-container">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search photos by name or category...">
+                </div>
+            </div>
+            <div class="tabs" id="tabs">
+                <button class="tab-btn active" data-category="all"><i class="fas fa-th"></i> All</button>
+                <button class="tab-btn" data-category="favorites"><i class="fas fa-star"></i> Favorites</button>
+                <button class="tab-btn" data-category="childhood"><i class="fas fa-baby"></i> Childhood</button>
+                <button class="tab-btn" data-category="family"><i class="fas fa-users"></i> Family</button>
+                <button class="tab-btn" data-category="vacations"><i class="fas fa-plane"></i> Vacations</button>
+                <button class="tab-btn" data-category="recent"><i class="fas fa-clock"></i> Recent</button>
+            </div>
+            <div class="gallery" id="gallery">
+                <!-- Gallery items will be added here -->
+            </div>
+        </div>
+        <footer class="footer">
+            <div class="container">
+                <button id="clearAllBtn" class="btn-secondary"><i class="fas fa-trash"></i> Clear All</button>
+                <button id="exportBtn" class="btn-primary"><i class="fas fa-download"></i> Export Gallery</button>
+                <p>&copy; 2024 Family Memories. Cherish every moment.</p>
+            </div>
+        </footer>
+    </div>
+
+    <div class="modal" id="modal">
+        <span class="close-btn" id="closeBtn">&amp;times;</span>
+        <div class="modal-content">
+            <img id="modalImg" src="" alt="Full size image">
+            <div class="modal-actions">
+                <button id="downloadBtn" class="btn-primary"><i class="fas fa-download"></i> Download</button>
+                <button id="shareBtn" class="btn-secondary"><i class="fas fa-share"></i> Share</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const gallery = document.getElementById('gallery');
+        const modal = document.getElementById('modal');
+        const modalImg = document.getElementById('modalImg');
+        const closeBtn = document.getElementById('closeBtn');
+
+        // Click to upload
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        // Drag &amp; drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            handleFiles(files);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+
+        const categorySelect = document.getElementById('categorySelect');
+
+        function handleFiles(files) {
+            Array.from(files).forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    const category = categorySelect.value;
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        addToGallery(e.target.result, file.name, category, false);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        function addToGallery(src, name, category) {
+            const item = document.createElement('div');
+            item.className = `gallery-item category-${category}`;
+            item.dataset.category = category;
+            item.innerHTML = `
+                <img src="${src}" alt="${name}" data-name="${name}">
+                <div class="overlay">
+                    <p contenteditable="false" data-name="${name}">${name}</p>
+                    <span class="category-badge">${getCategoryDisplay(category)}</span>
+                    <i class="fas fa-star favorite-btn" style="opacity: 0.5; cursor: pointer; float: right;" data-favorite="false"></i>
+                </div>
+            `;
+            item.addEventListener('click', () => openModal(src));
+            gallery.appendChild(item);
+            saveGallery();
+        }
+
+        function getCategoryDisplay(cat) {
+            const map = {
+                'childhood': '👶 Childhood',
+                'family': '👨‍👩‍👧‍👦 Family',
+                'vacations': '✈️ Vacations',
+                'recent': '📱 Recent'
+            };
+            return map[cat] || cat;
+        }
+
+        function openModal(src) {
+            modalImg.src = src;
+            modal.classList.add('active');
+        }
+
+        closeBtn.addEventListener('click', () => {
+            modal.classList.remove('active');
+        });
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('active');
+            }
+        });
+
+        // Tabs functionality
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelector('.tab-btn.active').classList.remove('active');
+                btn.classList.add('active');
+                const category = btn.dataset.category;
+                filterGallery(category);
+            });
+        });
+
+        function filterGallery(category) {
+            const items = gallery.querySelectorAll('.gallery-item');
+            items.forEach(item => {
+                if (category === 'all' || item.dataset.category === category) {
+                    item.style.display = 'block';
+                    item.classList.remove('filtered');
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // LocalStorage persistence
+        function saveGallery() {
+            const items = Array.from(gallery.querySelectorAll('.gallery-item')).map(item => ({
+                src: item.querySelector('img').src,
+                name: item.querySelector('p').textContent,
+                category: item.dataset.category,
+                favorite: item.dataset.favorite === 'true'
+            }));
+            localStorage.setItem('familyGallery', JSON.stringify(items));
+        }
+
+        function loadGallery() {
+            const saved = localStorage.getItem('familyGallery');
+            if (saved) {
+                const items = JSON.parse(saved);
+                items.forEach(({src, name, category, favorite = false}) => {
+                    addToGalleryWithoutSave(src, name, category, favorite);
+                });
+            }
+        }
+
+        function addToGalleryWithoutSave(src, name, category, favorite = false) {
+            const item = document.createElement('div');
+            item.className = `gallery-item category-${category}`;
+            item.dataset.category = category;
+            item.dataset.favorite = favorite;
+            item.innerHTML = `
+                <img src="${src}" alt="${name}" data-name="${name}">
+                <div class="overlay">
+                    <p contenteditable="false" data-name="${name}">${name}</p>
+                    <span class="category-badge">${getCategoryDisplay(category)}</span>
+                    <i class="fas fa-star favorite-btn ${favorite ? 'favorite-active' : ''}" style="opacity: ${favorite ? '1' : '0.5'}; cursor: pointer; float: right;" data-favorite="${favorite}"></i>
+                </div>
+            `;
+            item.addEventListener('click', () => openModal(src));
+            gallery.appendChild(item);
+        }
+
+        // Search functionality
+        const searchInput = document.getElementById('searchInput');
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            const items = gallery.querySelectorAll('.gallery-item');
+            items.forEach(item => {
+                const name = item.querySelector('p').textContent.toLowerCase();
+                const badge = item.querySelector('.category-badge').textContent.toLowerCase();
+                if (name.includes(query) || badge.includes(query) || query === '') {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+
+        // Footer buttons
+        document.getElementById('clearAllBtn').addEventListener('click', () => {
+            if (confirm('Clear all photos? This cannot be undone.')) {
+                gallery.innerHTML = '';
+                localStorage.removeItem('familyGallery');
+            }
+        });
+
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            const items = Array.from(gallery.querySelectorAll('.gallery-item')).map(item => ({
+                src: item.querySelector('img').src,
+                name: item.querySelector('p').textContent,
+                category: item.dataset.category
+            }));
+            const dataStr = JSON.stringify(items, null, 2);
+            const blob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'family-gallery.json';
+            a.click();
+        });
+
+        // Modal enhancements
+        document.getElementById('downloadBtn').addEventListener('click', downloadCurrentImage);
+        document.getElementById('shareBtn').addEventListener('click', shareCurrentImage);
+
+        function downloadCurrentImage() {
+            const a = document.createElement('a');
+            a.href = modalImg.src;
+            a.download = 'family-photo.jpg';
+            a.click();
+        }
+
+        async function shareCurrentImage() {
+            if (navigator.share) {
+                await navigator.share({
+                    title: 'Family Memory',
+                    text: 'Check out this family photo!',
+                    url: modalImg.src
+                });
+            } else {
+                prompt('Copy this link to share:', modalImg.src);
+            }
+        }
+
+        // Navbar (basic scroll spy placeholder)
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+            });
+        });
+
+        // Hamburger toggle (mobile)
+        const hamburger = document.querySelector('.hamburger');
+        const navMenu = document.querySelector('.nav-menu');
+        hamburger.addEventListener('click', () => {
+            navMenu.classList.toggle('active');
+        });
+
+        // App now public - login removed
+
+        // Edit features
+        let editMode = false;
+        let currentContextItem = null;
+        let contextMenu = null;
+
+        // Edit toggle
+        document.getElementById('editToggle').addEventListener('click', (e) => {
+            e.preventDefault();
+            editMode = !editMode;
+            document.body.classList.toggle('edit-mode', editMode);
+            document.getElementById('editToggle').textContent = editMode ? 'Exit Edit' : 'Edit Mode';
+            document.getElementById('editToggle').innerHTML = `<i class="fas ${editMode ? 'fa-times' : 'fa-edit'}"></i> ${editMode ? 'Exit Edit' : 'Edit Mode'}`;
+        });
+
+        // Name editing - double click p
+        gallery.addEventListener('dblclick', (e) => {
+            if (!editMode || !e.target.matches('.gallery-item .overlay p')) return;
+            const p = e.target;
+            const rect = p.getBoundingClientRect();
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = p.textContent;
+            input.className = 'edit-input';
+            input.style.position = 'absolute';
+            input.style.left = rect.left + 'px';
+            input.style.top = rect.top + 'px';
+            input.style.width = rect.width + 'px';
+            document.body.appendChild(input);
+            input.focus();
+            input.select();
+
+            const saveName = () => {
+                p.textContent = input.value || p.dataset.name;
+                p.dataset.name = p.textContent;
+                document.body.removeChild(input);
+                saveGallery();
+            };
+
+            input.addEventListener('blur', saveName);
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') saveName();
+            });
+        });
+
+        // Favorites toggle
+        gallery.addEventListener('click', (e) => {
+            if (e.target.matches('.favorite-btn') && editMode) {
+                e.stopPropagation();
+                const btn = e.target;
+                const item = btn.closest('.gallery-item');
+                const isFav = item.dataset.favorite === 'true';
+                item.dataset.favorite = (!isFav).toString();
+                btn.dataset.favorite = (!isFav).toString();
+                btn.classList.toggle('favorite-active', !isFav);
+                btn.style.opacity = !isFav ? '1' : '0.5';
+                saveGallery();
+            }
+        });
+
+        // Context menu
+        gallery.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            if (!editMode || !e.target.closest('.gallery-item')) return;
+            currentContextItem = e.target.closest('.gallery-item');
+            if (contextMenu) contextMenu.remove();
+
+            contextMenu = document.createElement('div');
+            contextMenu.className = 'context-menu';
+            contextMenu.style.left = e.pageX + 'px';
+            contextMenu.style.top = e.pageY + 'px';
+            contextMenu.innerHTML = `
+                <button class="context-item" data-action="rename"><i class="fas fa-edit"></i> Rename</button>
+                <button class="context-item" data-action="favorite"><i class="fas fa-star"></i> ${currentContextItem.dataset.favorite === 'true' ? 'Unfavorite' : 'Favorite'}</button>
+                <button class="context-item delete-item" data-action="delete"><i class="fas fa-trash"></i> Delete</button>
+            `;
+            document.body.appendChild(contextMenu);
+
+            contextMenu.querySelectorAll('.context-item').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const action = btn.dataset.action;
+                    if (action === 'rename') {
+                        const p = currentContextItem.querySelector('p');
+                        p.dispatchEvent(new MouseEvent('dblclick', {bubbles: true}));
+                    } else if (action === 'favorite') {
+                        const favBtn = currentContextItem.querySelector('.favorite-btn');
+                        favBtn.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+                    } else if (action === 'delete') {
+                        if (confirm('Delete this photo?')) {
+                            currentContextItem.remove();
+                            saveGallery();
+                        }
+                    }
+                    contextMenu.remove();
+                });
+            });
+        });
+
+        // Hide context menu on click away
+        document.addEventListener('click', () => {
+            if (contextMenu) {
+                contextMenu.remove();
+            }
+        });
+
+        // Update filterGallery for favorites
+        const originalFilter = filterGallery;
+        window.filterGallery = function(category) {
+            const items = gallery.querySelectorAll('.gallery-item');
+            items.forEach(item => {
+                let show = false;
+                if (category === 'all') show = true;
+                else if (category === 'favorites') show = item.dataset.favorite === 'true';
+                else show = item.dataset.category === category;
+                item.style.display = show ? 'block' : 'none';
+            });
+        };
+
+        // Proper init
+        document.addEventListener('DOMContentLoaded', loadGallery);
+
+        // Load on start (legacy)
+        loadGallery();
+    </script>
+
+</body>
+</html>

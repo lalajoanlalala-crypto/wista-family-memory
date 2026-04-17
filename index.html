@@ -555,8 +555,23 @@
     </style>
 </head>
 <body>
-    <!-- Login overlay removed for public access -->
-    <div id="appContent">
+    <div id="loginOverlay" class="login-overlay">
+        <div class="login-container">
+            <i class="fas fa-lock"></i>
+            <h2>WISTA FAMILY MEMORY</h2>
+            <p>Set your family code or enter existing one</p>
+            <form id="loginForm">
+                <div class="password-group">
+                    <input type="password" id="loginPin" placeholder="Create/Enter Family Code" maxlength="10" autocomplete="off">
+                    <button type="submit" class="unlock-btn">
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+                <p class="hint">Family members can set their own code</p>
+            </form>
+        </div>
+    </div>
+    <div id="appContent" style="display: none;">
 
         <nav class="navbar">
             <div class="nav-container">
@@ -860,7 +875,60 @@
             navMenu.classList.toggle('active');
         });
 
-        // App now public - login removed
+        // Custom family code login - create or use existing
+        const loginOverlay = document.getElementById('loginOverlay');
+        const loginForm = document.getElementById('loginForm');
+        const loginPin = document.getElementById('loginPin');
+        const appContent = document.getElementById('appContent');
+        const FAMILY_CODE_KEY = 'wistaFamilyCode';
+
+        function checkUnlock() {
+            const savedCode = localStorage.getItem(FAMILY_CODE_KEY);
+            const unlocked = localStorage.getItem('galleryUnlocked');
+            const now = Date.now();
+            if (savedCode && unlocked && (now - parseInt(unlocked) < 24 * 60 * 60 * 1000)) {
+                return true;
+            }
+            return false;
+        }
+
+        function setFamilyCode(code) {
+            localStorage.setItem(FAMILY_CODE_KEY, code);
+        }
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const code = loginPin.value.trim();
+            if (code.length < 4) {
+                loginPin.classList.add('shake');
+                setTimeout(() => loginPin.classList.remove('shake'), 500);
+                return;
+            }
+
+            const savedCode = localStorage.getItem(FAMILY_CODE_KEY);
+            if (savedCode && code !== savedCode) {
+                alert('❌ Wrong family code!');
+                loginPin.value = '';
+                loginPin.focus();
+                return;
+            }
+
+            setFamilyCode(code);
+            localStorage.setItem('galleryUnlocked', Date.now().toString());
+            loginOverlay.classList.add('login-success');
+            setTimeout(() => {
+                loginOverlay.style.display = 'none';
+                appContent.style.display = 'block';
+                loadGallery();
+            }, 600);
+        });
+
+        // Init
+        if (checkUnlock()) {
+            loginOverlay.style.display = 'none';
+            appContent.style.display = 'block';
+            loadGallery();
+        }
 
         // Edit features
         let editMode = false;
